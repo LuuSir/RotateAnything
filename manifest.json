@@ -1,9 +1,20 @@
 {
   "manifest_version": 3,
   "name": "元素旋转工具",
-  "version": "1.0",
+  "version": "1.0.0",
   "description": "选中网页元素，并按照指定度数进行旋转",
   "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "action": {
     "default_popup": "popup.html"
   }

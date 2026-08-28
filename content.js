@@ -1,6 +1,8 @@
 (() => {
   const state = globalThis.__elementRotateTool || {
     rotateDeg: 0,
+    scale: 1,
+    selectedElement: null,
     pickMode: false,
     hoverBox: null,
     cleanup: null,
@@ -16,6 +18,9 @@
     if (msg?.type === "startRotate" && Number.isFinite(msg.deg)) {
       state.rotateDeg = msg.deg;
       startPick();
+    } else if (msg?.type === "setScale" && Number.isFinite(msg.scale)) {
+      state.scale = msg.scale;
+      applyTransform();
     }
   };
   chrome.runtime.onMessage.addListener(state.messageListener);
@@ -50,8 +55,9 @@
       e.stopPropagation();
       const target = document.elementFromPoint(e.clientX, e.clientY);
       if (target) {
+        state.selectedElement = target;
         target.style.transformOrigin = "50% 50%";
-        target.style.transform = `rotate(${state.rotateDeg}deg)`;
+        applyTransform();
       }
       exitPick();
     }
@@ -75,5 +81,12 @@
     }
 
     state.cleanup = exitPick;
+  }
+
+  function applyTransform() {
+    if (!state.selectedElement) return;
+    state.selectedElement.style.transformOrigin = "50% 50%";
+    state.selectedElement.style.transform =
+      `rotate(${state.rotateDeg}deg) scale(${state.scale})`;
   }
 })();
